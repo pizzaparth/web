@@ -7,5 +7,6 @@
     "no-var": "error",
     "prefer-const": "warn"
   },
-  "ignorePatterns": ["node_modules", ".next", "out"]
+  "overrides": [{ "files": ["server/**"], "rules": { "no-console": "off" } }],
+  "ignorePatterns": ["node_modules", "dist"]
 }

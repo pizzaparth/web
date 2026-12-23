@@ -1,0 +1,121 @@
+.header {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 10;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0.75rem auto 0;
+  padding-inline: calc(var(--gutter) - 0.5rem);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-inline: 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--paper);
+  box-shadow: 0 0.75rem 1.75rem -0.75rem rgb(14 50 110 / 0.45);
+}
+
+.name {
+  margin-right: auto;
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  gap: clamp(0.875rem, 2.2vw, 1.75rem);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.links a:hover,
+.links a[aria-current] {
+  color: var(--rose);
+}
+
+.links a[aria-current] {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.4em;
+}
+
+.breeze {
+  order: 1;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 -0.625rem 0 0.75rem;
+  padding: 0.625rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.breeze:hover {
+  background: var(--blush);
+}
+
+.breeze svg {
+  display: block;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toggle {
+  display: none;
+  min-width: 4rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: right;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .toggle {
+    display: block;
+  }
+
+  .breeze {
+    order: 0;
+    margin: 0 0.25rem 0 0;
+  }
+
+  .links {
+    display: none;
+    flex-basis: 100%;
+    padding-bottom: 1rem;
+  }
+
+  .links[data-open] {
+    display: block;
+  }
+
+  .links a {
+    min-height: 3rem;
+    font-size: 1.25rem;
+  }
+}
+
+@media print {
+  .header {
+    display: none;
+  }
+}

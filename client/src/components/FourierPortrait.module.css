@@ -1,0 +1,189 @@
+.stage {
+  padding-top: 1rem;
+  background: var(--sky);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70svh;
+  margin-inline: auto;
+}
+
+.svg[data-mode="drawing"] {
+  cursor: crosshair;
+  touch-action: none;
+  background: rgb(255 255 255 / 0.4);
+}
+
+.shape,
+.machine,
+.sketch {
+  display: none;
+}
+
+.trace {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.svg[data-moving] .trace,
+.svg[data-mode="drawn"] .trace {
+  opacity: 1;
+}
+
+.svg[data-moving] .machine {
+  display: block;
+}
+
+.circles,
+.arm {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.circles {
+  opacity: 0.75;
+}
+
+.arm {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.pen {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+.svg[data-mode="drawn"] .photo,
+.svg[data-mode="drawing"] :is(.photo, .trace) {
+  display: none;
+}
+
+.svg[data-mode="drawn"] .shape {
+  display: block;
+  fill: var(--ink);
+}
+
+.svg[data-mode="drawing"] .sketch {
+  display: block;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 20rem) auto;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 0.875rem clamp(1rem, 3vw, 1.5rem);
+}
+
+.explain {
+  color: var(--quiet);
+  line-height: 1.4;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slider input {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rose);
+}
+
+.slider input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rose);
+}
+
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.slider input::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.actions {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.action {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.action:hover {
+  color: var(--rose);
+}
+
+@media (max-width: 1100px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Room for two lines, so messages do not move the controls. */
+  .explain {
+    min-height: 2.8em;
+  }
+}

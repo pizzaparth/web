@@ -1,0 +1,486 @@
+/* Paper laid out in a garden: petal white, indigo ink, blossom rose. */
+:root {
+  --paper: #fffafc;
+  --ink: #1c2850;
+  --quiet: #59607d;
+  --rose: #bd2566;
+  --blush: #ffe1ec;
+  --sky: #3f93ec;
+  --line: #ecd6e0;
+  --shade: 0 1.25rem 2.75rem -1rem rgb(17 48 32 / 0.45);
+
+  --display: "Shippori Mincho", "Georgia", serif;
+  --page: 72rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+
+  --lead: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  --h3: 1.25rem;
+  --h2: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip;
+  color: var(--ink);
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 2rem + 3.4vw, 4.75rem);
+}
+
+h2 {
+  font-size: var(--h2);
+}
+
+h3 {
+  font-size: var(--h3);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--rose);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  color: var(--rose);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--rose);
+  color: #fff;
+}
+
+.wrap {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  width: min(100%, 42rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: 1.75rem;
+  background: var(--paper);
+  box-shadow: var(--shade);
+}
+
+/* A few petals have landed on the edge. */
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -1.625rem;
+  right: 1.75rem;
+  width: 7.5rem;
+  aspect-ratio: 150 / 60;
+  background: url("/petals.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.panel-right {
+  justify-self: end;
+}
+
+.panel-wide {
+  width: 100%;
+}
+
+.page {
+  display: grid;
+  gap: clamp(3rem, 16svh, 8rem);
+  padding-block: clamp(5rem, 24svh, 14rem) clamp(5rem, 24svh, 14rem);
+}
+
+.lead {
+  max-width: 44ch;
+  font-size: var(--lead);
+  line-height: 1.5;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rose);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.button:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.button-light {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.text-button {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline var(--rose) 1.5px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--rose);
+}
+
+/* Placeholder copy, see shared/content.ts */
+.todo {
+  color: var(--quiet);
+  text-decoration: underline dashed 1px;
+  text-underline-offset: 0.25em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.print-only {
+  display: none;
+}
+
+/* Project pictures */
+.art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--blush);
+}
+
+.art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+.art-phones {
+  display: grid;
+  grid-template-columns: repeat(3, 25%);
+  justify-content: center;
+  align-items: start;
+  gap: 4%;
+  padding-top: 7%;
+  background: #ffb7d2;
+}
+
+.art-phones > img {
+  height: auto;
+}
+
+.art-phones > img:nth-child(2) {
+  margin-top: -9%;
+}
+
+/* Project list */
+.index a {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: 0.125rem 2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.index-name {
+  font-size: var(--h3);
+  font-weight: 700;
+}
+
+.index-kind {
+  text-align: right;
+}
+
+.index a:hover .index-name {
+  color: var(--rose);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filters button {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blush);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.filters button:hover {
+  background: #ffc9dd;
+}
+
+.filters button[aria-pressed="true"] {
+  background: var(--rose);
+  color: #fff;
+}
+
+.also {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem 2rem;
+}
+
+.also a {
+  display: block;
+  font-weight: 700;
+}
+
+.toy {
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--blush);
+}
+
+.project-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  margin-top: 0.75rem;
+}
+
+.prose {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 62ch;
+}
+
+.prose h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.5rem;
+}
+
+.facts {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.facts dt {
+  color: var(--quiet);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.next {
+  gap: 0.25rem;
+  text-decoration: none;
+}
+
+.next strong {
+  font-family: var(--display);
+  font-size: var(--h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.next:hover {
+  color: inherit;
+}
+
+.next:hover strong {
+  color: var(--rose);
+}
+
+@media (max-width: 760px) {
+  .project-body,
+  .index a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .index-kind {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
+}
+
+/* The home page prints as a résumé. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root {
+    --lead: 10pt;
+    --h3: 10.5pt;
+    --h2: 14pt;
+    --gutter: 0;
+  }
+
+  body,
+  body * {
+    background: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+
+  body {
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+
+  .skip,
+  .no-print,
+  .art,
+  .panel::before,
+  .todo {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .panel {
+    gap: 1.5mm;
+    width: 100%;
+    margin-top: 5mm;
+    padding: 0;
+  }
+
+  .lead {
+    max-width: none;
+  }
+
+  li {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

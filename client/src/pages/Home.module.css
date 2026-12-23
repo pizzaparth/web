@@ -1,0 +1,246 @@
+/* White lettering on open sky, like cloud. */
+.hero {
+  min-height: calc(100svh - 4.25rem);
+  padding-block: clamp(1.25rem, 6svh, 5rem) 4rem;
+  color: #fff;
+  text-shadow: 0 0 1.25rem rgb(18 74 160 / 0.55);
+}
+
+.hero h1 {
+  font-size: clamp(3.5rem, min(8.4vw, 14.5svh), 8.5rem);
+  line-height: 0.98;
+}
+
+.intro {
+  max-width: 47ch;
+  text-wrap: balance;
+  margin-block: 1rem 1.5rem;
+  font-size: clamp(1.1875rem, min(1.7vw, 2.8svh), 1.625rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Gaps between panels are where the visitor walks. */
+.walk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(7rem, 34svh, 20rem);
+  padding-bottom: clamp(5rem, 18svh, 10rem);
+}
+
+.about {
+  scroll-margin-top: 6rem;
+  margin-top: 6rem;
+  padding-top: 8.5rem;
+}
+
+.portrait {
+  position: absolute;
+  top: -6rem;
+  left: clamp(1.25rem, 4vw, 2.75rem);
+  width: 13rem;
+  border: 0.5rem solid var(--paper);
+  border-radius: 50%;
+}
+
+.skills {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.skills > div {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 0 1rem;
+}
+
+.skills dt {
+  font-weight: 700;
+}
+
+.skills dd {
+  margin: 0;
+}
+
+.entries {
+  display: grid;
+  gap: 2rem;
+}
+
+.points {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+  padding-left: 1.125em;
+  list-style: disc;
+}
+
+.points ::marker {
+  color: var(--rose);
+}
+
+.result {
+  color: var(--rose);
+  font-weight: 700;
+}
+
+.projects {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.projectsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  width: 100%;
+  max-width: none;
+  padding-block: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  display: block;
+  height: 100%;
+  padding: 0.875rem 0.875rem 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--paper);
+  box-shadow: var(--shade);
+  text-decoration: none;
+  transition: transform 0.25s;
+}
+
+.card:hover {
+  transform: translateY(-0.375rem);
+}
+
+.card :is(h3, p) {
+  margin-inline: 0.75rem;
+}
+
+.card h3 {
+  margin-top: 1rem;
+}
+
+.card:hover h3 {
+  color: var(--rose);
+}
+
+.questions {
+  display: grid;
+  gap: 1rem;
+}
+
+.questions span {
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .hero h1 {
+    font-size: clamp(3.25rem, 18vw, 5.5rem);
+  }
+
+  .intro {
+    max-width: 25ch;
+  }
+
+  .skills > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portrait {
+    width: 11rem;
+  }
+
+  .about {
+    padding-top: 6.5rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .hero {
+    min-height: 0;
+    padding: 0 0 3mm;
+    text-shadow: none;
+  }
+
+  .hero h1 {
+    font-size: 24pt;
+  }
+
+  .hero br,
+  .portrait {
+    display: none;
+  }
+
+  .intro {
+    max-width: none;
+    margin-block: 1mm;
+    font-size: 10pt;
+    font-weight: 400;
+  }
+
+  .walk {
+    display: block;
+    padding: 0;
+  }
+
+  .about {
+    margin: 0;
+    padding: 0;
+  }
+
+  .skills {
+    gap: 0.5mm;
+  }
+
+  .entries {
+    gap: 3mm;
+  }
+
+  .points {
+    gap: 0.5mm;
+    margin-top: 1mm;
+    padding-left: 5mm;
+  }
+
+  .entries :is(p, li):has(> :global(.todo)) {
+    display: none;
+  }
+
+  .projectsHead {
+    padding: 0;
+  }
+
+  .projects {
+    gap: 1mm;
+    margin-top: 5mm;
+  }
+
+  .grid {
+    gap: 2mm 6mm;
+  }
+
+  .card {
+    padding: 0;
+  }
+
+  .card :is(h3, p) {
+    margin: 0;
+  }
+
+  .questions {
+    gap: 1mm;
+  }
+}

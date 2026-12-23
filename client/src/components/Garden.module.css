@@ -1,0 +1,30 @@
+.garden {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--sky) url("/garden.webp") center / cover;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.canvas[data-ready] {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .garden {
+    background-image: url("/garden-tall.webp");
+  }
+}
+
+@media print {
+  .garden {
+    display: none;
+  }
+}
