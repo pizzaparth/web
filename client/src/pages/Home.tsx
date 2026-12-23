@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { hasApi } from "../api";
 import ContactForm from "../components/ContactForm";
-import Copy from "../components/Copy";
 import ProjectArt from "../components/ProjectArt";
 import { useContent } from "../content";
 import styles from "./Home.module.css";
@@ -64,16 +63,14 @@ export default function Home() {
               <li key={job.place}>
                 <h3>{job.role}</h3>
                 <p>{job.place}</p>
-                <p className="quiet">
-                  <Copy>{job.dates}</Copy>
-                </p>
-                <ul className={styles.points}>
-                  {job.points.map((point) => (
-                    <li key={point}>
-                      <Copy>{point}</Copy>
-                    </li>
-                  ))}
-                </ul>
+                {job.dates && <p className="quiet">{job.dates}</p>}
+                {job.points.length > 0 && (
+                  <ul className={styles.points}>
+                    {job.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ol>

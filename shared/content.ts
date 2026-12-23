@@ -1,8 +1,7 @@
 /**
  * All site copy lives here.
  *
- * Text in [square brackets] is a placeholder. The site underlines it with
- * dashes so it is easy to spot. Replace it and the underline goes away.
+ * Details still to add are marked with TODO comments. They never show on the site.
  */
 
 export const profile = {
@@ -28,7 +27,7 @@ export const skills = [
 export interface Job {
   role: string;
   place: string;
-  dates: string;
+  dates?: string;
   points: string[];
 }
 
@@ -36,16 +35,18 @@ export const experience: Job[] = [
   {
     role: "Quantitative Developer",
     place: "Ksan Relay",
-    dates: "[Start date] to present",
-    points: ["[What you build at Ksan Relay, in one sentence]"],
+    // TODO: add the start date, for example "Jan 2026 to present".
+    dates: "Present",
+    // TODO: say what you build at Ksan Relay, in one sentence.
+    points: [],
   },
   {
     role: "AI/ML Intern",
     place: "AssistFlow Pvt. Ltd.",
-    dates: "[Start and end dates]",
+    // TODO: add dates: "start to end", for example "Jun 2026 to Aug 2026".
     points: [
       "Completed an AI and machine learning internship at the company behind a no-code CRM builder for Indian businesses.",
-      "[The model or feature you worked on, and what it improved]",
+      // TODO: add the model or feature you worked on, and what it improved.
     ],
   },
   {
@@ -105,6 +106,8 @@ export interface Project {
 
 const gh = (repo: string) => `https://github.com/pizzaparth/${repo}`;
 
+// TODO: add screenshots for Tessera, ZeroStake, StateGraph, Teleconsultation and
+// NeuroTech. Projects without an image show a drawn flower curve.
 export const projects: Project[] = [
   {
     slug: "rivet",

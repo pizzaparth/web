@@ -215,10 +215,6 @@
     padding-left: 5mm;
   }
 
-  .entries :is(p, li):has(> :global(.todo)) {
-    display: none;
-  }
-
   .projectsHead {
     padding: 0;
   }

@@ -213,13 +213,6 @@ img {
   color: var(--rose);
 }
 
-/* Placeholder copy, see shared/content.ts */
-.todo {
-  color: var(--quiet);
-  text-decoration: underline dashed 1px;
-  text-underline-offset: 0.25em;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -455,8 +448,7 @@ img {
   .skip,
   .no-print,
   .art,
-  .panel::before,
-  .todo {
+  .panel::before {
     display: none !important;
   }
 

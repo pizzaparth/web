@@ -19,7 +19,7 @@ For production, `npm run build` then `npm start` serves the site and the API tog
 
 ## Where things are
 
-- `shared/content.ts`: every word on the site. Text in `[brackets]` is a placeholder and shows with a dashed underline. The server copies this file into MongoDB when it starts, if the file has changed.
+- `shared/content.ts`: every word on the site. `TODO` comments mark details still to add. The server copies this file into MongoDB when it starts, if the file has changed.
 - `client/src/garden/garden.ts`: the garden.
 - `client/src/pages`, `client/src/components`: the React pages.
 - `server/src`: the API. `GET /api/content` returns the site copy and `POST /api/messages` stores a note from the contact form.
