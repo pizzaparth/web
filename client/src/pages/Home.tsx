@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { hasApi } from "../api";
 import ContactForm from "../components/ContactForm";
 import Copy from "../components/Copy";
 import ProjectArt from "../components/ProjectArt";
@@ -140,12 +141,21 @@ export default function Home() {
         </section>
 
         <section id="contact" className="panel panel-right no-print" aria-labelledby="contact-title">
-          <h2 id="contact-title">Leave a note</h2>
+          <h2 id="contact-title">{hasApi ? "Leave a note" : "Write to me"}</h2>
           <p>
-            Write here, or email <a href={`mailto:${profile.email}`}>{profile.email}</a>. I am also
-            on <a href={profile.github}>GitHub</a> and <a href={profile.linkedin}>LinkedIn</a>.
+            {hasApi ? "Write here, or email " : "Email me at "}
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>. I am also on{" "}
+            <a href={profile.github}>GitHub</a> and <a href={profile.linkedin}>LinkedIn</a>.
           </p>
-          <ContactForm />
+          {hasApi ? (
+            <ContactForm />
+          ) : (
+            <p>
+              <a href={`mailto:${profile.email}`} className="button">
+                Send an email
+              </a>
+            </p>
+          )}
         </section>
       </div>
     </>

@@ -13,6 +13,10 @@ npm run dev      # site on http://localhost:5173, API on http://localhost:4000
 
 For production, `npm run build` then `npm start` serves the site and the API together on port 4000. Settings are listed in `.env.example`.
 
+## On Vercel
+
+`vercel.json` builds the React site on its own, without the server or MongoDB. There the contact form is replaced by an email link and the copy comes from the build. To use the form, host the whole project somewhere that runs Node and set `MONGODB_URI`.
+
 ## Where things are
 
 - `shared/content.ts`: every word on the site. Text in `[brackets]` is a placeholder and shows with a dashed underline. The server copies this file into MongoDB when it starts, if the file has changed.

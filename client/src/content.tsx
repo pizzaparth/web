@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { hasApi } from "./api";
 import { content as bundled, type SiteContent } from "../../shared/content";
 
 const ContentContext = createContext<SiteContent>(bundled);
@@ -11,6 +12,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<SiteContent>(bundled);
 
   useEffect(() => {
+    if (!hasApi) return;
     const abort = new AbortController();
     fetch("/api/content", { signal: abort.signal })
       .then((res) => (res.ok ? (res.json() as Promise<SiteContent>) : Promise.reject(res.status)))
