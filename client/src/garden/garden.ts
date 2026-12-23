@@ -89,12 +89,18 @@ const WIND = /* glsl */ `
   }
 `;
 
+/** Turns a signed distance into pixel coverage, so cut-out edges stay smooth. */
+const COVER = /* glsl */ `
+  float cover(float edge) { return clamp(edge / max(fwidth(edge), 0.0001) + 0.5, 0.0, 1.0); }
+`;
+
 const PETAL = /* glsl */ `
+  ${COVER}
   float petal(vec2 p) {
     p.y += 0.1;
     float w = 0.62 * sqrt(max(0.0, 1.0 - p.y * p.y)) * (0.72 + 0.28 * p.y);
     float notch = smoothstep(0.0, 0.16, abs(p.x)) * 0.16 + 0.72;
-    return step(abs(p.x), w) * step(p.y, notch);
+    return cover(min(w - abs(p.x), notch - p.y));
   }
 `;
 
@@ -215,7 +221,8 @@ function growTree(seed: number, count: number): TreeShape {
       d.normalize();
       at.addScaledVector(d, length / steps);
       const next = ring(at, d, r * (1 - 0.42 * (s / steps)));
-      for (let i = 0; i < RADIAL; i++) {
+      // The outer twigs only place the blossoms; drawn, they poke out as loose sticks.
+      for (let i = 0; depth < 3 && i < RADIAL; i++) {
         const j = (i + 1) % RADIAL;
         index.push(previous + i, next + i, previous + j, previous + j, next + i, next + j);
       }
@@ -299,12 +306,17 @@ const TREES: [number, number, number, number][] = [
 
 export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Garden {
   const small = window.innerWidth < 760;
-  const renderer = new WebGLRenderer({
-    canvas,
+  // The canvas is opaque: soft petal edges write alpha, which must not let the page through.
+  const context = canvas.getContext("webgl2", {
+    alpha: false,
     antialias: true,
     powerPreference: "high-performance",
   });
-  let ratio = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
+  if (!context) throw new Error("WebGL 2 is not available");
+  const renderer = new WebGLRenderer({ canvas, context });
+  // Phones have dense screens but few pixels overall, so they can afford a higher ratio.
+  const lowest = small ? 1.5 : 1;
+  const ratio = Math.min(window.devicePixelRatio, small ? 2.5 : 1.75);
   renderer.setPixelRatio(ratio);
 
   const scene = new Scene();
@@ -477,7 +489,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
       }),
     );
     const strips = 12;
-    const each = Math.floor((small ? 62000 : 190000) / strips);
+    const each = Math.floor((small ? 100000 : 190000) / strips);
     const start = 7;
     const length = 84 / strips;
     for (let s = 0; s < strips; s++) {
@@ -514,7 +526,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
 
   // Trees
   {
-    const full = small ? 9000 : 21000;
+    const full = small ? 16000 : 21000;
     const shapes = [7, 21, 38].map((seed) => growTree(seed, full));
     shapes.forEach((s) => keep(s.wood));
     const bark = keep(
@@ -540,6 +552,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     );
     const petals = keep(
       new ShaderMaterial({
+        alphaToCoverage: true,
         uniforms: { time, eye, sun: { value: SUN }, map: { value: keep(blossomTexture()) } },
         vertexShader: `
           attribute vec4 bloom; attribute vec4 light; uniform float time; uniform vec3 eye, sun;
@@ -566,13 +579,14 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
             vUv = uv;
             gl_Position = projectionMatrix * v;
           }`,
-        fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec3 vTint; varying float vDist; ${HAZE}
+        fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec3 vTint; varying float vDist; ${HAZE} ${COVER}
           void main() {
             vec4 t = texture2D(map, vUv);
-            if (t.a < 0.42) discard;
+            float a = cover(t.a - 0.42);
+            if (a <= 0.0) discard;
             vec3 c = t.rgb / max(t.a, 0.01);
             c = mix(vec3(1.0, 0.93, 0.955), c, 0.85) * vTint * 1.04;
-            gl_FragColor = vec4(haze(c, vDist * 0.9), 1.0);
+            gl_FragColor = vec4(haze(c, vDist * 0.9), a);
           }`,
       }),
     );
@@ -601,7 +615,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
 
   // Petals lying on the ground
   {
-    const n = small ? 5000 : 15000;
+    const n = small ? 8000 : 15000;
     const root = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
       const t = planted[Math.floor(random() * 13)];
@@ -628,6 +642,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
       keep(
         new ShaderMaterial({
           side: DoubleSide,
+          alphaToCoverage: true,
           uniforms: { eye },
           vertexShader: `attribute vec4 root; uniform vec3 eye; varying vec2 p; varying float d; varying float r;
             void main() {
@@ -641,8 +656,9 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
             }`,
           fragmentShader: `varying vec2 p; varying float d; varying float r; ${HAZE} ${PETAL}
             void main() {
-              if (petal(p) < 0.5) discard;
-              gl_FragColor = vec4(haze(mix(vec3(0.98, 0.72, 0.83), vec3(1.0, 0.93, 0.96), r), d), 1.0);
+              float a = petal(p);
+              if (a <= 0.0) discard;
+              gl_FragColor = vec4(haze(mix(vec3(0.98, 0.72, 0.83), vec3(1.0, 0.93, 0.96), r), d), a);
             }`,
         }),
       ),
@@ -665,6 +681,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
       keep(
         new ShaderMaterial({
           side: DoubleSide,
+          alphaToCoverage: true,
           uniforms: { time, eye },
           vertexShader: `attribute vec4 seed; uniform float time; uniform vec3 eye;
             varying vec2 p; varying float s; varying float shade;
@@ -691,9 +708,10 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
             }`,
           fragmentShader: `varying vec2 p; varying float s; varying float shade; ${PETAL}
             void main() {
-              if (petal(p) < 0.5) discard;
+              float a = petal(p);
+              if (a <= 0.0) discard;
               vec3 c = mix(vec3(0.99, 0.70, 0.82), vec3(1.0, 0.92, 0.955), clamp(s * 0.6 + p.y * 0.3 + 0.3, 0.0, 1.0));
-              gl_FragColor = vec4(c * shade, 1.0);
+              gl_FragColor = vec4(c * shade, a);
             }`,
         }),
       ),
@@ -709,7 +727,11 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
   let moving = true;
   let frame = 0;
   let last = 0;
-  let slow = 0;
+  // Frame pacing, measured in windows of 45 frames
+  let frames = 0;
+  let spent = 0;
+  let before = 0;
+  let settled = false;
   let breeze = 1;
   let ready = false;
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -733,6 +755,22 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     sky.position.copy(camera.position);
   };
 
+  /**
+   * Lowers the resolution if this device cannot keep up. If that does not make
+   * frames faster, the browser is holding the frame rate down (as phones do to
+   * save battery), so the sharper picture comes back.
+   */
+  const pace = (average: number) => {
+    frames = spent = 0;
+    if (before) {
+      settled = true;
+      if (average > before * 0.85) renderer.setPixelRatio(ratio);
+    } else if (average > 30 && ratio > lowest) {
+      before = average;
+      renderer.setPixelRatio(lowest);
+    }
+  };
+
   const resize = () => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -741,6 +779,11 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     camera.aspect = w / h;
     camera.fov = camera.aspect < 0.8 ? 62 : 50;
     camera.updateProjectionMatrix();
+    // Resizing clears the canvas, so repaint now instead of on the next frame.
+    if (ready) {
+      place();
+      renderer.render(scene, camera);
+    }
     ask();
   };
 
@@ -749,11 +792,9 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     const gap = last ? now - last : 16;
     const dt = Math.min(0.05, gap / 1000);
     last = now;
-    // Lower the resolution once if this device cannot keep up.
-    if (ready && moving && gap > 30 && gap < 200 && ++slow === 50 && ratio > 1) {
-      ratio = 1;
-      renderer.setPixelRatio(1);
-      resize();
+    if (ready && moving && !settled && gap < 200) {
+      spent += gap;
+      if (++frames === 45) pace(spent / frames);
     }
     breeze += (1 - breeze) * Math.min(1, dt * 0.9);
     if (moving) time.value += dt * breeze;

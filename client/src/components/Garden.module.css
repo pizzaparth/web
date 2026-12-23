@@ -1,6 +1,8 @@
 .garden {
   position: fixed;
   inset: 0;
+  /* Keeps its size while a phone's address bar slides in and out. */
+  height: 100lvh;
   z-index: -1;
   background: var(--sky) url("/garden.webp") center / cover;
 }
