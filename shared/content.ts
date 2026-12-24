@@ -171,6 +171,29 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "urbanfix",
+    name: "UrbanFix",
+    year: "2026",
+    kind: "AI and data",
+    line: "Lets citizens report a broken street with a photo and follow it to a public repair record.",
+    stack: ["React Native", "Node.js", "MongoDB", "PyTorch", "YOLOv8", "FastAPI"],
+    repo: gh("urbanfix"),
+    body: [
+      {
+        heading: "What it does",
+        text: "Citizens report potholes, litter and graffiti from a phone without making an account. Supervisors sort and assign each complaint, field workers upload proof of the repair, and the finished record goes into a public registry without the name of the person who filed it.",
+      },
+      {
+        heading: "How it works",
+        text: "A YOLOv8 model checks each photo. When it is unsure, it flags the complaint for a supervisor and never rejects it. A short questionnaire, scored on the server, sets the urgency, so anyone can trace why a complaint ranked where it did.",
+      },
+      {
+        heading: "Status",
+        text: "The app, server and models work end to end on test data. It has not been deployed in a city yet.",
+      },
+    ],
+  },
+  {
     slug: "rivet",
     name: "Rivet",
     year: "2026",
@@ -197,29 +220,6 @@ export const projects: Project[] = [
       {
         heading: "Written from scratch",
         text: "The graph, its algorithms, the search and a small query language called CodeDNA are all part of the project. A question reads like a sentence: functions where complexity > 10 sort by churn.",
-      },
-    ],
-  },
-  {
-    slug: "urbanfix",
-    name: "UrbanFix",
-    year: "2026",
-    kind: "AI and data",
-    line: "Lets citizens report a broken street with a photo and follow it to a public repair record.",
-    stack: ["React Native", "Node.js", "MongoDB", "PyTorch", "YOLOv8", "FastAPI"],
-    repo: gh("urbanfix"),
-    body: [
-      {
-        heading: "What it does",
-        text: "Citizens report potholes, litter and graffiti from a phone without making an account. Supervisors sort and assign each complaint, field workers upload proof of the repair, and the finished record goes into a public registry without the name of the person who filed it.",
-      },
-      {
-        heading: "How it works",
-        text: "A YOLOv8 model checks each photo. When it is unsure, it flags the complaint for a supervisor and never rejects it. A short questionnaire, scored on the server, sets the urgency, so anyone can trace why a complaint ranked where it did.",
-      },
-      {
-        heading: "Status",
-        text: "The app, server and models work end to end on test data. It has not been deployed in a city yet.",
       },
     ],
   },
@@ -280,6 +280,35 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "mxaicombat",
+    name: "MxAiCombat",
+    year: "2026",
+    kind: "AI and data",
+    line: "Labels every pixel of an off-road scene, so an unmanned ground vehicle can tell clear ground from obstacles.",
+    stack: ["Python", "PyTorch", "DINOv2", "OpenCV", "ESP32", "Arduino"],
+    repo: gh("MxAiCombat"),
+    image: {
+      src: "/images/work/mxaicombat.webp",
+      width: 1600,
+      height: 1000,
+      alt: "Small two-wheeled rover with a camera and distance sensor at the front, a battery pack and an Arduino motor board",
+    },
+    body: [
+      {
+        heading: "What it does",
+        text: "The model sorts each pixel of a camera image into ten kinds of terrain, such as trees, dry grass, rocks, logs and sky. A team of four built it at a hackathon, along with a small rover that has an ESP32 camera and an Arduino motor board.",
+      },
+      {
+        heading: "How it works",
+        text: "The last four blocks of DINOv2, a vision transformer, are retrained on synthetic off-road scenes. A custom decoder combines features from four depths of the network. Training favours images with rare obstacles and fits on a graphics card with 4 GB of memory.",
+      },
+      {
+        heading: "Results",
+        text: "On the test images it labels 81% of pixels correctly, with a mean IoU of 0.50. Sky and open land are easy. Rocks and logs are still hard, at 0.25 and 0.13, and they matter most to a vehicle.",
+      },
+    ],
+  },
+  {
     slug: "zerostake",
     name: "ZeroStake",
     year: "2026",
@@ -295,6 +324,25 @@ export const projects: Project[] = [
       {
         heading: "How it works",
         text: "Every result comes from an HMAC-SHA256 of two seeds and a counter. The server seed is committed by its hash before you play, so you can recompute any bet afterwards. A Monte Carlo script checks the return of all thirteen games.",
+      },
+    ],
+  },
+  {
+    slug: "stategraph",
+    name: "StateGraph",
+    year: "2026",
+    kind: "Apps",
+    line: "A canvas for thinking through decisions as a tree, with AI agents that research each branch.",
+    stack: ["React", "TypeScript", "Express", "SQLite", "Docker"],
+    repo: gh("StateGraph"),
+    body: [
+      {
+        heading: "What it does",
+        text: "You lay out a decision as an interactive graph. Research agents fill in the branches, using live web search to ground their reasoning in current information.",
+      },
+      {
+        heading: "How it works",
+        text: "An Express and SQLite backend with JWT sign-in connects the canvas to a language model and to search. It ships as a Docker container through a CI/CD pipeline. Tuning state management cut canvas re-rendering overhead by 10%.",
       },
     ],
   },
@@ -333,25 +381,6 @@ export const projects: Project[] = [
       {
         heading: "Result",
         text: "Vectorising the reconstruction with NumPy cut render time by 25% against a point-by-point loop. Animations export as MP4 or GIF.",
-      },
-    ],
-  },
-  {
-    slug: "stategraph",
-    name: "StateGraph",
-    year: "2026",
-    kind: "Apps",
-    line: "A canvas for thinking through decisions as a tree, with AI agents that research each branch.",
-    stack: ["React", "TypeScript", "Express", "SQLite", "Docker"],
-    repo: gh("StateGraph"),
-    body: [
-      {
-        heading: "What it does",
-        text: "You lay out a decision as an interactive graph. Research agents fill in the branches, using live web search to ground their reasoning in current information.",
-      },
-      {
-        heading: "How it works",
-        text: "An Express and SQLite backend with JWT sign-in connects the canvas to a language model and to search. It ships as a Docker container through a CI/CD pipeline. Tuning state management cut canvas re-rendering overhead by 10%.",
       },
     ],
   },
@@ -398,7 +427,6 @@ export const projects: Project[] = [
 /** Smaller work that only links to GitHub. */
 export const alsoBuilt: { name: string; line: string; repo: string }[] = [
   { name: "Gesture canvas", line: "Draw in the air by pinching your fingers in front of a webcam", repo: gh("GestureCanvas") },
-  { name: "MxAiCombat", line: "Obstacle and threat detection for unmanned ground vehicles", repo: gh("MxAiCombat") },
   { name: "Linear equation tools", line: "Exact solvers and an animation of Gaussian elimination", repo: gh("SLEM-simulations") },
   { name: "RTL gate animations", line: "Current moving through NOR and NAND gates", repo: gh("RTL-SImulations") },
   { name: "Transformer animation", line: "How a transformer model works, drawn with Manim", repo: gh("Transformer-Animation-Using-Manim-Python-") },
