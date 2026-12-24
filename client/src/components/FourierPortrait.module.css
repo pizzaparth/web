@@ -173,8 +173,10 @@
   cursor: pointer;
 }
 
-.action:hover {
-  color: var(--rose);
+@media (hover: hover) {
+  .action:hover {
+    color: var(--rose);
+  }
 }
 
 @media (max-width: 1100px) {

@@ -37,6 +37,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
   -webkit-text-size-adjust: 100%;
+  /* Pressed links and buttons fade instead of flashing a blue box. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -86,8 +88,16 @@ a {
   text-underline-offset: 0.25em;
 }
 
-a:hover {
-  color: var(--rose);
+@media (hover: hover) {
+  a:hover {
+    color: var(--rose);
+  }
+}
+
+@media (hover: none) {
+  :is(a, button):active {
+    opacity: 0.7;
+  }
 }
 
 img {
@@ -186,9 +196,11 @@ img {
   transition: background-color 0.15s;
 }
 
-.button:hover {
-  background: var(--ink);
-  color: #fff;
+@media (hover: hover) {
+  .button:hover {
+    background: var(--ink);
+    color: #fff;
+  }
 }
 
 .button-light {
@@ -209,8 +221,10 @@ img {
   cursor: pointer;
 }
 
-.text-button:hover {
-  color: var(--rose);
+@media (hover: hover) {
+  .text-button:hover {
+    color: var(--rose);
+  }
 }
 
 .visually-hidden {
@@ -297,8 +311,10 @@ img {
   text-align: right;
 }
 
-.index a:hover .index-name {
-  color: var(--rose);
+@media (hover: hover) {
+  .index a:hover .index-name {
+    color: var(--rose);
+  }
 }
 
 .filters {
@@ -318,8 +334,10 @@ img {
   cursor: pointer;
 }
 
-.filters button:hover {
-  background: #ffc9dd;
+@media (hover: hover) {
+  .filters button:hover {
+    background: #ffc9dd;
+  }
 }
 
 .filters button[aria-pressed="true"] {
@@ -389,12 +407,14 @@ img {
   line-height: 1.2;
 }
 
-.next:hover {
-  color: inherit;
-}
+@media (hover: hover) {
+  .next:hover {
+    color: inherit;
+  }
 
-.next:hover strong {
-  color: var(--rose);
+  .next:hover strong {
+    color: var(--rose);
+  }
 }
 
 @media (max-width: 760px) {

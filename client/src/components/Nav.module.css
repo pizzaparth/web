@@ -38,7 +38,12 @@
   text-decoration: none;
 }
 
-.links a:hover,
+@media (hover: hover) {
+  .links a:hover {
+    color: var(--rose);
+  }
+}
+
 .links a[aria-current] {
   color: var(--rose);
 }
@@ -61,8 +66,10 @@
   cursor: pointer;
 }
 
-.breeze:hover {
-  background: var(--blush);
+@media (hover: hover) {
+  .breeze:hover {
+    background: var(--blush);
+  }
 }
 
 .breeze svg {
