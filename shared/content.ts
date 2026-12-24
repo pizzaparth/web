@@ -108,7 +108,68 @@ const gh = (repo: string) => `https://github.com/pizzaparth/${repo}`;
 
 // TODO: add screenshots for Tessera, ZeroStake, StateGraph, Teleconsultation and
 // NeuroTech. Projects without an image show a drawn flower curve.
+/** Strongest first. The home page shows the first six. */
 export const projects: Project[] = [
+  {
+    slug: "lexis",
+    name: "Lexis",
+    year: "2026",
+    kind: "AI and data",
+    line: "Searches experimental data for the short equation behind it, then tries to prove that equation wrong.",
+    stack: ["Python", "NumPy", "SciPy", "SymPy", "FastAPI", "React"],
+    repo: gh("lexis"),
+    live: "https://pizzalexis.vercel.app",
+    image: {
+      src: "/images/work/lexis.webp",
+      width: 1800,
+      height: 1125,
+      alt: "Lexis landing page, with a surface fitted through scattered data points and a candidate equation beside it",
+    },
+    body: [
+      {
+        heading: "What it does",
+        text: "Give Lexis the six planets Kepler knew in 1618 and it returns his third law. That equation predicts the length of Neptune’s year to within 0.06%, though Neptune was found 228 years later. Lexis also finds differential equations in time series.",
+      },
+      {
+        heading: "How it works",
+        text: "A genetic search, written from scratch on NumPy, evolves thousands of formulas. Units guide it: an equation that adds metres to seconds is repaired or rejected. One fifth of the data stays hidden until the end, when Lexis labels the result supported, tentative or unsupported.",
+      },
+      {
+        heading: "Results",
+        text: "Across 25 laws of physics with three runs each, it recovered the exact law in 91% of runs on clean data and 77% with 10% noise. Given 40 tables of pure noise, it labelled every result unsupported.",
+      },
+    ],
+  },
+  {
+    slug: "tensora",
+    name: "Tensora",
+    year: "2026",
+    kind: "Tools",
+    line: "A small deep-learning framework written from scratch, with a Rust engine and a Python API.",
+    stack: ["Rust", "Python", "PyO3", "React", "Three.js"],
+    repo: gh("tensora"),
+    live: "https://pizzatensora.vercel.app",
+    image: {
+      src: "/images/work/tensora.webp",
+      width: 1800,
+      height: 1125,
+      alt: "Tensora landing page, with a golden ball rolling down the measured loss landscape of a small network",
+    },
+    body: [
+      {
+        heading: "What it does",
+        text: "Tensora can define, train, evaluate, save and resume a neural network. A small convolutional network reaches 98.6% on MNIST in three epochs, in under a minute on a laptop CPU.",
+      },
+      {
+        heading: "Written from scratch",
+        text: "Tensors, automatic differentiation, matrix multiplication and convolution are all part of the project. The engine is Rust with no unsafe code. Layers, optimizers and training loops are Python.",
+      },
+      {
+        heading: "How it is checked",
+        text: "Every gradient is compared with finite differences, operations with NumPy, and layers and optimizers with PyTorch. PyTorch still trains these networks four to five times faster. Tensora aims to be readable first.",
+      },
+    ],
+  },
   {
     slug: "rivet",
     name: "Rivet",
@@ -117,7 +178,7 @@ export const projects: Project[] = [
     line: "Reads a repository and maps how every file, class and function depends on the rest.",
     stack: ["Rust", "tree-sitter", "React", "Three.js"],
     repo: gh("rivet"),
-    live: "https://vectorivet.vercel.app",
+    live: "https://pizzarivet.vercel.app",
     image: {
       src: "/images/work/rivet.webp",
       width: 1800,
@@ -136,6 +197,29 @@ export const projects: Project[] = [
       {
         heading: "Written from scratch",
         text: "The graph, its algorithms, the search and a small query language called CodeDNA are all part of the project. A question reads like a sentence: functions where complexity > 10 sort by churn.",
+      },
+    ],
+  },
+  {
+    slug: "urbanfix",
+    name: "UrbanFix",
+    year: "2026",
+    kind: "AI and data",
+    line: "Lets citizens report a broken street with a photo and follow it to a public repair record.",
+    stack: ["React Native", "Node.js", "MongoDB", "PyTorch", "YOLOv8", "FastAPI"],
+    repo: gh("urbanfix"),
+    body: [
+      {
+        heading: "What it does",
+        text: "Citizens report potholes, litter and graffiti from a phone without making an account. Supervisors sort and assign each complaint, field workers upload proof of the repair, and the finished record goes into a public registry without the name of the person who filed it.",
+      },
+      {
+        heading: "How it works",
+        text: "A YOLOv8 model checks each photo. When it is unsure, it flags the complaint for a supervisor and never rejects it. A short questionnaire, scored on the server, sets the urgency, so anyone can trace why a complaint ranked where it did.",
+      },
+      {
+        heading: "Status",
+        text: "The app, server and models work end to end on test data. It has not been deployed in a city yet.",
       },
     ],
   },
@@ -170,28 +254,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "urbanfix",
-    name: "UrbanFix",
-    year: "2026",
-    kind: "AI and data",
-    line: "Lets citizens report a broken street with a photo and follow it to a public repair record.",
-    stack: ["React Native", "Node.js", "MongoDB", "PyTorch", "YOLOv8", "FastAPI"],
-    body: [
-      {
-        heading: "What it does",
-        text: "Citizens report potholes, litter and graffiti from a phone without making an account. Supervisors sort and assign each complaint, field workers upload proof of the repair, and the finished record goes into a public registry without the name of the person who filed it.",
-      },
-      {
-        heading: "How it works",
-        text: "A YOLOv8 model checks each photo. When it is unsure, it flags the complaint for a supervisor and never rejects it. A short questionnaire, scored on the server, sets the urgency, so anyone can trace why a complaint ranked where it did.",
-      },
-      {
-        heading: "Status",
-        text: "The app, server and models work end to end on test data. It has not been deployed in a city yet.",
-      },
-    ],
-  },
-  {
     slug: "state",
     name: "State",
     year: "2026",
@@ -218,25 +280,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "tessera",
-    name: "Tessera",
-    year: "2026",
-    kind: "Apps",
-    line: "Saves what you learn in AI chats as linked notes you can browse and edit.",
-    stack: ["React", "TypeScript", "Vite", "Express"],
-    repo: gh("tessera"),
-    body: [
-      {
-        heading: "Why",
-        text: "AI chats are useful while they last, then they scroll away. Tessera keeps what came out of them in one place, in a form you can build on.",
-      },
-      {
-        heading: "How it works",
-        text: "You keep markdown notes, link them with [[double brackets]], and see them as a graph. You can talk to Claude, GPT, Gemini or DeepSeek in the same window. Ideas from the conversation join the graph as new notes and links.",
-      },
-    ],
-  },
-  {
     slug: "zerostake",
     name: "ZeroStake",
     year: "2026",
@@ -252,6 +295,25 @@ export const projects: Project[] = [
       {
         heading: "How it works",
         text: "Every result comes from an HMAC-SHA256 of two seeds and a counter. The server seed is committed by its hash before you play, so you can recompute any bet afterwards. A Monte Carlo script checks the return of all thirteen games.",
+      },
+    ],
+  },
+  {
+    slug: "tessera",
+    name: "Tessera",
+    year: "2026",
+    kind: "Apps",
+    line: "Saves what you learn in AI chats as linked notes you can browse and edit.",
+    stack: ["React", "TypeScript", "Vite", "Express"],
+    repo: gh("tessera"),
+    body: [
+      {
+        heading: "Why",
+        text: "AI chats are useful while they last, then they scroll away. Tessera keeps what came out of them in one place, in a form you can build on.",
+      },
+      {
+        heading: "How it works",
+        text: "You keep markdown notes, link them with [[double brackets]], and see them as a graph. You can talk to Claude, GPT, Gemini or DeepSeek in the same window. Ideas from the conversation join the graph as new notes and links.",
       },
     ],
   },

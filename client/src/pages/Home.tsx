@@ -5,11 +5,11 @@ import ProjectArt from "../components/ProjectArt";
 import { useContent } from "../content";
 import styles from "./Home.module.css";
 
-const FEATURED = ["rivet", "urbanfix", "suryastra", "state"];
+const FEATURED = 6;
 
 export default function Home() {
   const { profile, skills, experience, education, awards, projects, questions } = useContent();
-  const featured = FEATURED.flatMap((slug) => projects.filter((p) => p.slug === slug));
+  const featured = projects.slice(0, FEATURED);
 
   return (
     <>
