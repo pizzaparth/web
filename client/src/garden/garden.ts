@@ -22,6 +22,7 @@ import {
   ShaderMaterial,
   Sphere,
   SphereGeometry,
+  Vector2,
   Vector3,
   WebGLRenderer,
   type IUniform,
@@ -92,6 +93,12 @@ const WIND = /* glsl */ `
 /** Turns a signed distance into pixel coverage, so cut-out edges stay smooth. */
 const COVER = /* glsl */ `
   float cover(float edge) { return clamp(edge / max(fwidth(edge), 0.0001) + 0.5, 0.0, 1.0); }
+`;
+
+/** The share of blossoms or blades drawn at a distance. Matches `share` below. */
+const SHARE = /* glsl */ `
+  uniform vec2 crowd;
+  float share(float d) { return crowd.x * (1.0 - crowd.y * smoothstep(6.0, 42.0, d)); }
 `;
 
 const PETAL = /* glsl */ `
@@ -314,15 +321,19 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
   });
   if (!context) throw new Error("WebGL 2 is not available");
   const renderer = new WebGLRenderer({ canvas, context });
-  // Phones have dense screens but few pixels overall, so they can afford a higher ratio.
   const lowest = small ? 1.5 : 1;
-  const ratio = Math.min(window.devicePixelRatio, small ? 2.5 : 1.75);
+  const ratio = Math.min(window.devicePixelRatio, small ? 2 : 1.75);
   renderer.setPixelRatio(ratio);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.1, 400);
   const time: IUniform<number> = { value: 20 };
   const eye: IUniform<Vector3> = { value: new Vector3() };
+  // How much is drawn overall, and how much of that is left out in the distance
+  const crowd: IUniform<Vector2> = { value: new Vector2(1, small ? 0.7 : 0) };
+  const share = (d: number) => crowd.value.x * (1 - crowd.value.y * smooth(6, 42, d));
+  /** Instances are in random order, so drawing only the first few thins them evenly. */
+  const crowds: { shape: InstancedBufferGeometry; at: Vector3; full: number }[] = [];
   const random = seeded(4);
   const trash: { dispose(): void }[] = [renderer];
   const keep = <T extends { dispose(): void }>(thing: T) => {
@@ -448,7 +459,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     );
   }
 
-  // Grass, in strips so that whatever is behind the visitor is skipped
+  // Grass, in patches so that whatever is out of view is skipped
   {
     const blade = keep(new BufferGeometry());
     blade.setAttribute(
@@ -462,17 +473,17 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     const material = keep(
       new ShaderMaterial({
         side: DoubleSide,
-        uniforms: { time, eye },
+        uniforms: { time, eye, crowd },
         vertexShader: `
           attribute vec4 root; attribute vec4 form; uniform float time; uniform vec3 eye;
-          varying vec3 vColor; varying float vDist; ${NOISE} ${WIND}
+          varying vec3 vColor; varying float vDist; ${NOISE} ${WIND} ${SHARE}
           void main() {
             float h = position.y;
             float tall = form.y;
             vec2 side = vec2(cos(form.x), sin(form.x));
             vec3 p = root.xyz;
             float far = distance(p, eye);
-            p.xz += side * position.x * form.z * (1.0 + far * 0.045);
+            p.xz += side * position.x * form.z * (1.0 + far * 0.045) * inversesqrt(share(far));
             vec2 lean = vec2(-side.y, side.x) * (0.25 + 0.35 * form.w) + wind(root.xz, time) * 0.32;
             p.xz += lean * h * h * tall;
             p.y += h * tall * (1.0 - 0.16 * dot(lean, lean) * h);
@@ -489,36 +500,40 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
       }),
     );
     const strips = 12;
-    const each = Math.floor((small ? 100000 : 190000) / strips);
+    const each = Math.floor((small ? 85000 : 190000) / strips);
     const start = 7;
     const length = 84 / strips;
     for (let s = 0; s < strips; s++) {
-      const root = new Float32Array(each * 4);
-      const form = new Float32Array(each * 4);
+      // Left and right of the path, near and far from it
+      const patches = [0, 1, 2, 3].map(() => ({ root: [] as number[], form: [] as number[] }));
+      const mid = start - (s + 0.5) * length;
       for (let i = 0; i < each; i++) {
         const z = start - (s + random()) * length;
         const away = PATH_HALF * (0.86 + random() * 0.2) + random() ** 1.9 * 19;
-        const x = pathX(z) + (random() < 0.5 ? -away : away);
+        const left = random() < 0.5;
+        const x = pathX(z) + (left ? -away : away);
         const trim = 0.45 + 0.55 * smooth(PATH_HALF, PATH_HALF + 1, away);
-        root.set([x, height(x, z) - 0.02, z, shadeAt(x, z)], i * 4);
-        form.set(
-          [
-            random() * Math.PI,
-            (0.17 + random() * 0.25) * trim,
-            0.011 + random() * 0.012,
-            random(),
-          ],
-          i * 4,
+        const patch = patches[(left ? 0 : 1) + (away < 5 ? 0 : 2)];
+        patch.root.push(x, height(x, z) - 0.02, z, shadeAt(x, z));
+        patch.form.push(
+          random() * Math.PI,
+          (0.17 + random() * 0.25) * trim,
+          0.011 + random() * 0.012,
+          random(),
         );
       }
-      const g = keep(new InstancedBufferGeometry());
-      g.index = blade.index;
-      g.setAttribute("position", blade.attributes.position);
-      g.setAttribute("root", new InstancedBufferAttribute(root, 4));
-      g.setAttribute("form", new InstancedBufferAttribute(form, 4));
-      const mid = start - (s + 0.5) * length;
-      g.boundingSphere = new Sphere(new Vector3(pathX(mid), 0.5, mid), 21);
-      scene.add(new Mesh(g, material));
+      patches.forEach(({ root, form }, i) => {
+        const g = keep(new InstancedBufferGeometry());
+        g.index = blade.index;
+        g.setAttribute("position", blade.attributes.position);
+        g.setAttribute("root", new InstancedBufferAttribute(new Float32Array(root), 4));
+        g.setAttribute("form", new InstancedBufferAttribute(new Float32Array(form), 4));
+        const x = pathX(mid) + (i % 2 ? 1 : -1) * (i < 2 ? 2.9 : 12.5);
+        const at = new Vector3(x, height(x, mid), mid);
+        g.boundingSphere = new Sphere(at, i < 2 ? 5.5 : 9.5);
+        crowds.push({ shape: g, at: new Vector3(pathX(mid), 0, mid), full: root.length / 4 });
+        scene.add(new Mesh(g, material));
+      });
     }
   }
 
@@ -526,7 +541,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
 
   // Trees
   {
-    const full = small ? 16000 : 21000;
+    const full = small ? 14000 : 21000;
     const shapes = [7, 21, 38].map((seed) => growTree(seed, full));
     shapes.forEach((s) => keep(s.wood));
     const bark = keep(
@@ -553,10 +568,10 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     const petals = keep(
       new ShaderMaterial({
         alphaToCoverage: true,
-        uniforms: { time, eye, sun: { value: SUN }, map: { value: keep(blossomTexture()) } },
+        uniforms: { time, eye, crowd, sun: { value: SUN }, map: { value: keep(blossomTexture()) } },
         vertexShader: `
           attribute vec4 bloom; attribute vec4 light; uniform float time; uniform vec3 eye, sun;
-          varying vec2 vUv; varying vec3 vTint; varying float vDist; ${WIND}
+          varying vec2 vUv; varying vec3 vTint; varying float vDist; ${WIND} ${SHARE}
           void main() {
             float r = fract(bloom.x * 91.7 + bloom.z * 47.3);
             float a = r * 6.283;
@@ -568,7 +583,8 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
             vec4 v = viewMatrix * w;
             vec2 corner = mat2(cos(a), sin(a), -sin(a), cos(a)) * position.xy;
             corner.y *= 0.8 + 0.2 * r;
-            v.xy += corner * bloom.w * (1.0 + vDist * 0.022);
+            float drawn = share(distance(modelMatrix[3].xyz, eye));
+            v.xy += corner * bloom.w * (1.0 + vDist * 0.022) * pow(drawn, -0.4);
             v.z += (r - 0.5) * 0.1;
             vec3 n = normalize(mat3(modelMatrix) * light.xyz);
             float lit = clamp(dot(n, sun) * 0.62 + 0.5, 0.0, 1.0);
@@ -604,6 +620,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
       g.setAttribute("bloom", new InstancedBufferAttribute(bloom, 4));
       g.setAttribute("light", new InstancedBufferAttribute(shape.light.slice(0, n * 4), 4));
       g.boundingSphere = new Sphere(new Vector3(0, 4, 0), 7);
+      crowds.push({ shape: g, at: new Vector3(t.x, t.y, t.z), full: n });
       for (const m of [new Mesh(shape.wood, bark), new Mesh(g, petals)]) {
         m.position.set(t.x, t.y, t.z);
         m.rotation.y = t.turn;
@@ -615,7 +632,7 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
 
   // Petals lying on the ground
   {
-    const n = small ? 8000 : 15000;
+    const n = small ? 6500 : 15000;
     const root = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
       const t = planted[Math.floor(random() * 13)];
@@ -727,8 +744,8 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
   let moving = true;
   let frame = 0;
   let last = 0;
-  // Frame pacing, measured in windows of 45 frames
-  let frames = 0;
+  // Frame pacing, measured in windows of 45 frames once the page has settled
+  let frames = -90;
   let spent = 0;
   let before = 0;
   let settled = false;
@@ -753,21 +770,28 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
     camera.lookAt(look);
     eye.value.copy(camera.position);
     sky.position.copy(camera.position);
+    for (const { shape, at, full } of crowds) {
+      shape.instanceCount = Math.ceil(full * share(at.distanceTo(eye.value)));
+    }
   };
 
   /**
-   * Lowers the resolution if this device cannot keep up. If that does not make
-   * frames faster, the browser is holding the frame rate down (as phones do to
-   * save battery), so the sharper picture comes back.
+   * Draws less, at a lower resolution, if this device cannot keep up. If that
+   * does not make frames faster, the browser is holding the frame rate down (as
+   * phones do to save battery), so the fuller picture comes back.
    */
   const pace = (average: number) => {
     frames = spent = 0;
     if (before) {
       settled = true;
-      if (average > before * 0.85) renderer.setPixelRatio(ratio);
-    } else if (average > 30 && ratio > lowest) {
+      if (average > before * 0.85) {
+        crowd.value.x = 1;
+        renderer.setPixelRatio(ratio);
+      }
+    } else if (average > (small ? 20 : 30)) {
       before = average;
-      renderer.setPixelRatio(lowest);
+      if (small) crowd.value.x = 0.6;
+      renderer.setPixelRatio(Math.min(ratio, lowest));
     }
   };
 
@@ -789,12 +813,14 @@ export function createGarden(canvas: HTMLCanvasElement, onReady: () => void): Ga
 
   const draw = (now: number) => {
     frame = 0;
+    // On 120 Hz phones, draw every other frame.
+    if (small && last && now - last < 10) return ask();
     const gap = last ? now - last : 16;
     const dt = Math.min(0.05, gap / 1000);
     last = now;
     if (ready && moving && !settled && gap < 200) {
-      spent += gap;
-      if (++frames === 45) pace(spent / frames);
+      if (++frames > 0) spent += gap;
+      if (frames === 45) pace(spent / frames);
     }
     breeze += (1 - breeze) * Math.min(1, dt * 0.9);
     if (moving) time.value += dt * breeze;
